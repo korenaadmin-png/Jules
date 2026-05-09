@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id            String   @id @default(cuid())
+  name          String
+  role          String
+  persona       String
+  autonomyLevel Int      @default(2)
+  runtimeConfig Json?
+  permissions   Json?
+  budgetLimit   Float?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  logs          AuditLog[]
+}
+
+model Integration {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   // MCP, Custom
+  config    Json
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  timestamp   DateTime @default(now())
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  action      String
+  tool        String?
+  input       Json?
+  output      Json?
+  cost        Float?
+  status      String   // SUCCESS, FAILURE, PENDING_APPROVAL
+}
